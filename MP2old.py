@@ -11,10 +11,6 @@ FC = 5.8e9
 FS = 1e6
 # Speed of light c (m/s); appears in v·û = -(c/fc) * f_d for line-of-sight unit vector û.
 C = 299792458.0
-# How many complex baseband samples to read at once from each AP file (memory vs. I/O tradeoff).
-CHUNK = 200000
-
-
 #######
 # Receiver-side processing for the MP: read geometry and AP baseband files, estimate Doppler per AP,
 # then solve for the client's 3D velocity with numpy (phase differences, conjugates, lstsq).
@@ -35,17 +31,13 @@ def load_positions(path):
     return client, aps
 
 
-# Read up to CHUNK lines from an already-open file; each line is one complex sample as text.
+# Read every line from an already-open file; each non-empty line is one complex sample as text.
 # Python's complex() understands 'j' but not 'i', so we swap the imaginary suffix.
 def read_samples(f):
     out = []
-    for _ in range(CHUNK):
-        line = f.readline()
-        if not line:
-            break
+    for line in f:
         line = line.strip()
         if line:
-            # complex("a+bj") builds a + b*j; explicit dtype keeps double-precision complex storage.
             out.append(complex(line.replace("i", "j")))
     return np.array(out, dtype=np.complex128)
 
@@ -54,24 +46,11 @@ def read_samples(f):
 # For sample x[n], x[n]*conj(x[n-1]) has angle ≈ 2π * f_d / f_s (small-angle / wrapped phase assumption).
 # Mean angle of those products → one step; then f_d = (Δφ * f_s) / (2π).
 def doppler_hz(path):
-    total = 0j
-    n = 0
-    prev = None
-    f = open(path)
-    while True:
+    with open(path) as f:
         x = read_samples(f)
-        if len(x) == 0:
-            break
-        # Bridge chunk boundary: correlate first sample of this chunk with last of previous chunk.
-        if prev is not None:
-            total += x[0] * np.conj(prev)
-            n += 1
-        # Within chunk: sum x[k]*conj(x[k-1]) for k = 1..len-1 (vectorized).
-        if len(x) > 1:
-            total += np.sum(x[1:] * np.conj(x[:-1]))
-            n += len(x) - 1
-        prev = x[-1]
-    f.close()
+    # Sum x[k]*conj(x[k-1]) for k = 1..len-1 (vectorized over the whole file).
+    total = np.sum(x[1:] * np.conj(x[:-1]))
+    n = len(x) - 1
     # np.angle returns principal value in (-π, π]; average phase step per sample (radians).
     step = np.angle(total / n)
     # Convert radians/sample at rate FS to cyclic frequency in Hz.
