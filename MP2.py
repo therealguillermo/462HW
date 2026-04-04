@@ -46,3 +46,29 @@ def read_ap(file):
     # Return the list as a numpy array of data type complex128 (double precision complex numbers)
     return np.array(out, dtype=np.complex128)
 
+
+
+
+phase_step = 1_000_000 # 1 MHz sampling rate (from pdf)
+# Estimate Doppler shift for one AP from its baseband file by averaging phase increments.
+def doppler_hz(file):
+    with open(file) as file:
+        # Extract the complex samples from the file
+        x = read_ap(file)
+
+    ## **WARNING** This is a very slow solution, probably should use numpy to solve this faster
+    # Here we track total, because later we can average each phase step by dividing by n (# of samples)
+    total = 0j
+    for k in range(1, len(x)):
+        # Here x[k] is the current sample and x[k - 1] is the previous sample
+        # Multiplying them together like this gives us the difference in phase between the two sameples
+        total += x[k] * np.conj(x[k - 1])
+
+    n = len(x) - 1 # number of samples
+    avg_phase_step = np.angle(total / n) # average phase step per sample (radians)
+
+    # Here we convert radians to Hertz by doing ((avg_phase_step / 2pi) * 1MHz)
+    return avg_phase_step * phase_step / (2*np.pi) 
+
+
+
