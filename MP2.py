@@ -3,43 +3,46 @@ import sys
 import numpy as np
 
 
-
+# Read the input.txt as path and get the client and aps positions
 def load_data(path):
-    # Read the file line by line. Skip blank lines. Each non-blank line becomes a list of words.
+    # Create a list of each row, where line.split() is another list of words in the line. 
     rows = []
     with open(path, "r") as file:
         for line in file:
             line = line.strip()
-            if line == "":
+            if line == "": # Skip blank lines
                 continue
             words = line.split()
             rows.append(words)
 
-    # Line 1: client position as three numbers (x, y, z) in meters.
+    # Create an numpy array from the list of the first row of the list
     client = np.array(rows[0], dtype=float)
 
-    # Line 2: first number on that line is how many access points (APs) there are.
-    number_of_aps = int(rows[1][0])
+    # Extract the value of N which is the number of APs
+    N = int(rows[1][0])
 
-    # Lines 3 onward: one line per AP, each with (x, y, z).
+    # Create a list (aps) of the AP positions by slicing the rows list
     first_ap_row = 2
-    last_ap_row = 2 + number_of_aps
+    last_ap_row = 2 + N
     ap_position_rows = rows[first_ap_row:last_ap_row]
     aps = np.array(ap_position_rows, dtype=float)
 
-    print(client, aps)
+
+    #print(client, aps)
+    # Return our client and aps positions as np arrays
     return client, aps
 
 
-
+# Read the AP baseband file and return an np array of complex samples
 def read_ap(file):
+    # List to store the complex samples
     out = []
-    for _ in range(CHUNK):
-        line = file.readline()
-        if not line:
-            break
+    # Read the file line by line
+    for line in file:
         line = line.strip()
-        if line:
-            # complex("a+bj") builds a + b*j; explicit dtype keeps double-precision complex storage.
+        if line: # Skip blank lines
+            # Replace 'i' with 'j' and append to the list
             out.append(complex(line.replace("i", "j")))
+    # Return the list as a numpy array of data type complex128 (double precision complex numbers)
     return np.array(out, dtype=np.complex128)
+
