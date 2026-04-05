@@ -91,10 +91,12 @@ def calculate_velocity(client, aps, dopplers):
     # distances[:, None]=[[dist1], [dist2], [dist3], [distn]]
     unit_vectors = direction_vectors / distances[:, None]
 
-    # Right-hand side: -(c/fc) * f_d for each AP — one scalar equation per row in the least-squares system.
+    # Here we rearrange the Doppler equation (https://www.pearson.com/channels/calculators/doppler-effect-calculator) 
+    # to get the velocity component toward each AP. Since the AP is stationary (v_source=0), the equation simplifies to:
+    # v_toward_ap = -(c/fc) * fd, where fd is the measured Doppler shift in Hz
     rhs = -(speed_of_light / carrier_frequency) * dopplers
 
-    # stack rows u_i into matrix U, solve U v = rhs in least-squares sense.
+    # Here we have 5 equations and 3 unknowns, so we use the least squares method to solve for the best fit velocity vector
     v, _, _, _ = np.linalg.lstsq(unit_vectors, rhs, rcond=None)
 
     return v
