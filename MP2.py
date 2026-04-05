@@ -72,3 +72,48 @@ def doppler_hz(file):
 
 
 
+
+# Source: https://www.pearson.com/channels/calculators/doppler-effect-calculator
+def doppler_effect(f_source, v_wave, v_observer, v_source):
+    """
+    Calculates observed frequency.
+    v_observer and v_source are positive if moving TOWARD each other.
+    """
+    return f_source * (v_wave + v_observer) / (v_wave - v_source)
+
+
+carrier_frequency = 5_800_000_000.0 # 5.8GHZ
+speed_of_light = 299_792_458.0 # 299,792,458 m/s 
+# Now it comes down to calculating the velocity, we can do this using vector math concepts from Calc 3
+def calculate_velocity(client, aps, dopplers):
+    # Here we get a numpy array of the direction vectors from the client to each AP
+    direction_vectors = client - aps
+
+    # Here we get a numpy array of the distances (lengths) of the direction vectors
+    # this funciton basically just does sqrt(x^2 + y^2 + z^2) so vector length from calc 3
+    # and axis=1 means x, y, z pairs exist along each row
+    distances = np.linalg.norm(direction_vectors, axis=1)
+    
+    # We then get the unit vectors by dividing the direction vectors by their distances
+    # since distances=[dist1, dist2, dist3, distn] we have to reformat the array for division to get unit vectors 
+    # distances[:, None]=[[dist1], [dist2], [dist3], [distn]]
+    unit_vectors = direction_vectors / distances[:, None]
+
+    # Right-hand side: -(c/fc) * f_d for each AP — one scalar equation per row in the least-squares system.
+    rhs = -(speed_of_light / carrier_frequency) * dopplers
+
+    # stack rows u_i into matrix U, solve U v = rhs in least-squares sense.
+    v, _, _, _ = np.linalg.lstsq(unit_vectors, rhs, rcond=None)
+
+    return v
+
+def main():
+    inp = sys.argv[1] # input path
+    client, aps = load_data(inp) # load data from the given path
+    dopplers = [doppler_hz(os.path.join(folder, "AP%d.txt" % k)) for k in range(1, len(aps) + 1)] # get the dopplers for each AP
+    v = calculate_velocity(client, aps, dopplers) # calculate the velocity
+    print("%.6f %.6f %.6f" % (v[0], v[1], v[2])) # print the velocity
+
+
+if __name__ == "__main__":
+    main()
