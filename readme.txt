@@ -1,15 +1,12 @@
 Requirements:
-- Python 3
-- numpy
+- Python (3?)
+- Numpy (pip install numpy)
 
-How to run:
-1. Put input.txt and AP1.txt … APN.txt in the same folder.
-2. From a terminal:
-   python3 MP2.py path/to/input.txt
+Data Formatting:
+- Ensure all AP files and input are all TXT files and located in the same directory like /data/AP(N).txt + /data/input.txt
+- Ensure all AP files follow AP1.txt, AP2.txt, AP(N).txt name schema
 
-Example (from this project folder):
-   python3 MP2.py data/input.txt
-
-AP order in input.txt must match AP1.txt, AP2.txt, …
-
-Output: one line vx vy vz (m/s)
+Program Execution:
+- Once all inputs are located in the proper directories. Simply run:
+```python MP2.py data/input.txt```
+- The arguments to the program should be the input.txt file, the program will then search the 'data' directory for AP(N).txt files

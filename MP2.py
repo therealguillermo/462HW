@@ -91,8 +91,8 @@ def calculate_velocity(client, aps, dopplers):
     # distances[:, None]=[[dist1], [dist2], [dist3], [distn]]
     unit_vectors = direction_vectors / distances[:, None]
 
-    # Here we rearrange the Doppler equation (https://www.pearson.com/channels/calculators/doppler-effect-calculator) 
-    # to get the velocity component toward each AP. Since the AP is stationary (v_source=0), the equation simplifies to:
+    # Here we rearrange the Doppler equation to get the velocity component toward each AP. 
+    # Since the AP is stationary (v_source=0), the equation simplifies to:
     # v_toward_ap = -(c/fc) * fd, where fd is the measured Doppler shift in Hz
     rhs = -(speed_of_light / carrier_frequency) * dopplers
 
@@ -108,7 +108,7 @@ def main():
 
     N = len(aps)
     ap_baseband_paths = [
-        os.path.join(folder, "AP%d.txt" % k) for k in range(1, N + 1) # AP1.txt, AP2.txt, ... APN.txt
+        os.path.join(folder, f"AP{k}.txt") for k in range(1, N + 1) # AP1.txt, AP2.txt, ... APN.txt
     ]
     doppler_hz_per_ap = [doppler_hz(path) for path in ap_baseband_paths]
     
@@ -124,4 +124,4 @@ if __name__ == "__main__":
     main()
 
     elapsed = time.perf_counter() - start_time
-    print("runtime: %.3f s" % elapsed, file=sys.stderr)
+    #print("runtime: %.3f s" % elapsed, file=sys.stderr)
