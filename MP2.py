@@ -1,5 +1,7 @@
 import os
 import sys
+import time
+
 import numpy as np
 
 
@@ -72,19 +74,9 @@ def doppler_hz(file):
 
 
 
-
-# Source: https://www.pearson.com/channels/calculators/doppler-effect-calculator
-def doppler_effect(f_source, v_wave, v_observer, v_source):
-    """
-    Calculates observed frequency.
-    v_observer and v_source are positive if moving TOWARD each other.
-    """
-    return f_source * (v_wave + v_observer) / (v_wave - v_source)
-
-
 carrier_frequency = 5_800_000_000.0 # 5.8GHZ
 speed_of_light = 299_792_458.0 # 299,792,458 m/s 
-# Now it comes down to calculating the velocity, we can do this using vector math concepts from Calc 3
+# Now it comes down to calculating the velocity, we can do this using vector math concepts from Calc 3 and doppler shift formula
 def calculate_velocity(client, aps, dopplers):
     # Here we get a numpy array of the direction vectors from the client to each AP
     direction_vectors = client - aps
@@ -110,10 +102,24 @@ def calculate_velocity(client, aps, dopplers):
 def main():
     inp = sys.argv[1] # input path
     client, aps = load_data(inp) # load data from the given path
-    dopplers = [doppler_hz(os.path.join(folder, "AP%d.txt" % k)) for k in range(1, len(aps) + 1)] # get the dopplers for each AP
+    folder = os.path.dirname(inp) or "." # get the folder of the input file
+
+    N = len(aps)
+    ap_baseband_paths = [
+        os.path.join(folder, "AP%d.txt" % k) for k in range(1, N + 1) # AP1.txt, AP2.txt, ... APN.txt
+    ]
+    doppler_hz_per_ap = [doppler_hz(path) for path in ap_baseband_paths]
+    
+    dopplers = np.array(doppler_hz_per_ap)
+
     v = calculate_velocity(client, aps, dopplers) # calculate the velocity
     print("%.6f %.6f %.6f" % (v[0], v[1], v[2])) # print the velocity
 
 
 if __name__ == "__main__":
+    start_time = time.perf_counter()
+    
     main()
+
+    elapsed = time.perf_counter() - start_time
+    print("runtime: %.3f s" % elapsed, file=sys.stderr)
