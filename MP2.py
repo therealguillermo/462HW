@@ -96,7 +96,7 @@ def calculate_velocity(client, aps, dopplers):
     # v_toward_ap = -(c/fc) * fd, where fd is the measured Doppler shift in Hz
     rhs = -(speed_of_light / carrier_frequency) * dopplers
 
-    # Here we have 5 equations and 3 unknowns, so we use the least squares method to solve for the best fit velocity vector
+    # Here we have 4 equations and 3 unknowns, so we use the least squares method to solve for the best fit velocity vector
     v, _, _, _ = np.linalg.lstsq(unit_vectors, rhs, rcond=None)
 
     return v
