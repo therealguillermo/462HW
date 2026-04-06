@@ -1,6 +1,6 @@
 import os
 import sys
-import time
+#import time
 
 import numpy as np
 
@@ -119,9 +119,9 @@ def main():
 
 
 if __name__ == "__main__":
-    start_time = time.perf_counter()
+    #start_time = time.perf_counter()
     
     main()
 
-    elapsed = time.perf_counter() - start_time
+    #elapsed = time.perf_counter() - start_time
     #print("runtime: %.3f s" % elapsed, file=sys.stderr)
