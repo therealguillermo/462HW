@@ -78,7 +78,7 @@ carrier_frequency = 5_800_000_000.0 # 5.8GHZ
 speed_of_light = 299_792_458.0 # 299,792,458 m/s 
 # Now it comes down to calculating the velocity, we can do this using vector math concepts from Calc 3 and doppler shift formula
 def calculate_velocity(client, aps, dopplers):
-    # Here we get a numpy array of the direction vectors from the client to each AP
+    # Here we get a numpy array of the direction vectors from the APs to the client
     direction_vectors = client - aps
 
     # Here we get a numpy array of the distances (lengths) of the direction vectors
