@@ -77,6 +77,11 @@ def doppler_hz(file):
 carrier_frequency = 5_800_000_000.0 # 5.8GHZ
 speed_of_light = 299_792_458.0 # 299,792,458 m/s 
 # Now it comes down to calculating the velocity, we can do this using vector math concepts from Calc 3 and doppler shift formula
+
+# The idea in this function is we have the equation for an AP: unit_vector * velo_vector(our answer) = velo_of_client_relative_to_ap
+# So we find the 4 unit vectors, and the 4 right-hand-sides (velo_of_client_relative_to_ap) 
+# and we use those 4 equations to solve for our 3 unknowns being the 3 components of the velo_vector
+
 def calculate_velocity(client, aps, dopplers):
     # Here we get a numpy array of the direction vectors from the APs to the client
     direction_vectors = client - aps
